@@ -1,119 +1,70 @@
 
 // ========================================
 // MINDSPACE - MAIN APPLICATION
-// Built with Vanilla JavaScript
+// Dashboard + Notes Module
+// Vanilla JavaScript
 // ========================================
 
-// STORAGE
-const STORAGE_KEY = "mindspace_tasks";
+const TASK_KEY = "mindspace_tasks";
+const NOTES_KEY = "mindspace_notes";
+const THEME_KEY = "mindspace_theme";
 
-let tasks = JSON.parse(
-    localStorage.getItem(STORAGE_KEY) || "[]"
-);
+let tasks = JSON.parse(localStorage.getItem(TASK_KEY) || "[]");
+let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
 
-// ELEMENTS
-const taskForm = document.getElementById("taskForm");
-const taskInput = document.getElementById("taskInput");
-const taskList = document.getElementById("taskList");
+const getElement = (id) => document.getElementById(id);
 
-const totalTasksElement = document.getElementById("totalTasks");
-const completedTasksElement = document.getElementById("completedTasks");
-const progressPercentElement = document.getElementById("progressPercent");
-const progressCircleElement = document.getElementById("progressCircle");
-
-
-// SAVE TASKS
 function saveTasks() {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(tasks)
-    );
+    localStorage.setItem(TASK_KEY, JSON.stringify(tasks));
 }
 
+function saveNotes() {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+}
 
-// UPDATE CLOCK
+// CLOCK
 function updateClock() {
     const now = new Date();
 
-    document.getElementById("currentDay").textContent =
-        now.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+    if (getElement("currentDay")) {
+        getElement("currentDay").textContent =
+            now.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+    }
 
-    document.getElementById("currentDate").textContent =
-        now.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        }).toUpperCase();
+    if (getElement("currentDate")) {
+        getElement("currentDate").textContent =
+            now.toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }).toUpperCase();
+    }
 
-    document.getElementById("currentTime").textContent =
-        now.toLocaleTimeString("en-US");
+    if (getElement("currentTime")) {
+        getElement("currentTime").textContent =
+            now.toLocaleTimeString("en-US");
+    }
 }
-
 
 // GREETING
 function updateGreeting() {
     const hour = new Date().getHours();
-
     let greeting = "Welcome back.";
 
-    if (hour < 12) {
-        greeting = "Good morning.";
-    } else if (hour < 17) {
-        greeting = "Good afternoon.";
-    } else {
-        greeting = "Good evening.";
+    if (hour < 12) greeting = "Good morning.";
+    else if (hour < 17) greeting = "Good afternoon.";
+    else greeting = "Good evening.";
+
+    if (getElement("greeting")) {
+        getElement("greeting").textContent = greeting;
     }
-
-    document.getElementById("greeting").textContent = greeting;
 }
 
-
-// ADD TASK
-function addTask(taskText) {
-    const newTask = {
-        id: Date.now().toString(),
-        title: taskText,
-        completed: false
-    };
-
-    tasks.unshift(newTask);
-
-    saveTasks();
-    renderTasks();
-}
-
-
-// DELETE TASK
-function deleteTask(taskId) {
-    tasks = tasks.filter(
-        task => task.id !== taskId
-    );
-
-    saveTasks();
-    renderTasks();
-}
-
-
-// TOGGLE TASK
-function toggleTask(taskId) {
-    tasks = tasks.map(task => {
-        if (task.id === taskId) {
-            return {
-                ...task,
-                completed: !task.completed
-            };
-        }
-
-        return task;
-    });
-
-    saveTasks();
-    renderTasks();
-}
-
-
-// RENDER TASKS
+// TASKS
 function renderTasks() {
+    const taskList = getElement("taskList");
+    if (!taskList) return;
+
     taskList.innerHTML = "";
 
     if (tasks.length === 0) {
@@ -122,178 +73,328 @@ function renderTasks() {
                 <span>✧</span>
                 <p>No tasks yet.</p>
                 <small>Add something you want to accomplish.</small>
-            </div>
-        `;
+            </div>`;
     }
 
     tasks.forEach(task => {
-        const taskElement = document.createElement("div");
-
-        taskElement.className = "task-item";
-
-        if (task.completed) {
-            taskElement.classList.add("completed");
-        }
+        const item = document.createElement("div");
+        item.className = "task-item";
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = task.completed;
 
         checkbox.addEventListener("change", () => {
-            toggleTask(task.id);
+            task.completed = checkbox.checked;
+            saveTasks();
+            renderTasks();
         });
 
         const title = document.createElement("span");
         title.textContent = task.title;
 
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "delete-task";
-        deleteButton.textContent = "×";
-        deleteButton.setAttribute("aria-label", "Delete task");
+        const remove = document.createElement("button");
+        remove.className = "delete-task";
+        remove.textContent = "×";
 
-        deleteButton.addEventListener("click", () => {
-            deleteTask(task.id);
+        remove.addEventListener("click", () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            renderTasks();
         });
 
-        taskElement.append(
-            checkbox,
-            title,
-            deleteButton
-        );
+        item.append(checkbox, title, remove);
 
-        taskList.appendChild(taskElement);
+        if (task.completed) item.classList.add("completed");
+
+        taskList.appendChild(item);
     });
 
     updateStatistics();
 }
 
-
-// UPDATE STATISTICS
 function updateStatistics() {
     const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+    const percentage = total ? Math.round(completed / total * 100) : 0;
 
-    const completed = tasks.filter(
-        task => task.completed
-    ).length;
+    if (getElement("totalTasks"))
+        getElement("totalTasks").textContent = total;
 
-    const percentage = total === 0
-        ? 0
-        : Math.round((completed / total) * 100);
+    if (getElement("completedTasks"))
+        getElement("completedTasks").textContent = completed;
 
-    totalTasksElement.textContent = total;
-    completedTasksElement.textContent = completed;
-    progressPercentElement.textContent = percentage + "%";
+    if (getElement("progressPercent"))
+        getElement("progressPercent").textContent = percentage + "%";
 
-    progressCircleElement.style.background =
-        `conic-gradient(
-            var(--purple) ${percentage}%,
-            #29283a ${percentage}%
-        )`;
-
-    document.getElementById("progressCaption").textContent =
-        total === 0
-            ? "Every small step counts."
-            : percentage === 100
-                ? "Amazing! All tasks completed."
-                : "Keep going. You're making progress.";
-
-    document.getElementById("totalHabits").textContent = "0";
-    document.getElementById("focusSessions").textContent = "0";
-}
-
-
-// FORM SUBMISSION
-taskForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const taskText = taskInput.value.trim();
-
-    if (!taskText) {
-        return;
+    if (getElement("progressCircle")) {
+        getElement("progressCircle").style.background =
+            `conic-gradient(var(--purple) ${percentage}%, #29283a ${percentage}%)`;
     }
 
-    addTask(taskText);
-
-    taskInput.value = "";
-    taskInput.focus();
-});
-
-
-// MOBILE SIDEBAR
-const sidebar = document.getElementById("sidebar");
-
-document.getElementById("menuToggle")
-    .addEventListener("click", () => {
-        sidebar.classList.toggle("open");
-    });
-
-
-// THEME SWITCHER
-const themeToggle = document.getElementById("themeToggle");
-
-const savedTheme = localStorage.getItem("mindspace_theme");
-
-if (savedTheme === "light") {
-    document.body.classList.add("light");
-    themeToggle.textContent = "☀";
+    if (getElement("progressCaption")) {
+        getElement("progressCaption").textContent =
+            total === 0 ? "Every small step counts." :
+            percentage === 100 ? "Amazing! All tasks completed." :
+            "Keep going. You're making progress.";
+    }
 }
 
-themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("light");
+const taskForm = getElement("taskForm");
 
-    const isLight = document.body.classList.contains("light");
+if (taskForm) {
+    taskForm.addEventListener("submit", event => {
+        event.preventDefault();
 
-    themeToggle.textContent = isLight ? "☀" : "☾";
+        const input = getElement("taskInput");
+        const title = input.value.trim();
 
-    localStorage.setItem(
-        "mindspace_theme",
-        isLight ? "light" : "dark"
-    );
-});
+        if (!title) return;
 
+        tasks.unshift({
+            id: Date.now().toString(),
+            title,
+            completed: false
+        });
 
-// NAVIGATION PREVIEW
+        saveTasks();
+        renderTasks();
+        input.value = "";
+    });
+}
+
+// NOTES MODULE
+function showNotes() {
+    const page = document.querySelector(".page-content");
+    if (!page) return;
+
+    page.innerHTML = `
+        <section class="notes-module">
+            <div class="notes-header">
+                <div>
+                    <p class="eyebrow">YOUR PERSONAL SPACE</p>
+                    <h1>My Notes</h1>
+                    <p class="subtitle">Capture your thoughts and ideas.</p>
+                </div>
+                <button id="addNoteButton">+ New Note</button>
+            </div>
+
+            <input id="searchNotes" type="search"
+                placeholder="Search your notes...">
+
+            <div id="notesEditor" class="notes-editor" hidden>
+                <input id="noteTitle" maxlength="100"
+                    placeholder="Note title">
+                <textarea id="noteContent"
+                    placeholder="Write your thoughts here..."></textarea>
+                <div class="note-actions">
+                    <button id="saveNoteButton">Save Note</button>
+                    <button id="cancelNoteButton">Cancel</button>
+                </div>
+            </div>
+
+            <div id="notesList" class="notes-list"></div>
+        </section>
+    `;
+
+    const style = document.createElement("style");
+    style.textContent = `
+        .notes-module { max-width: 1000px; margin: auto; }
+        .notes-header { display:flex; justify-content:space-between;
+            align-items:center; gap:15px; margin-bottom:25px; }
+        .notes-header h1 { font-size:32px; margin:10px 0; }
+        .notes-module button { background:var(--purple);
+            color:white; border:0; padding:12px 17px;
+            border-radius:9px; cursor:pointer; }
+        #searchNotes, #noteTitle, #noteContent {
+            width:100%; padding:15px; margin-bottom:15px;
+            background:var(--panel); color:var(--text);
+            border:1px solid var(--border); border-radius:10px;
+        }
+        #noteContent { min-height:180px; resize:vertical; }
+        .notes-list { display:grid; grid-template-columns:
+            repeat(auto-fit,minmax(230px,1fr)); gap:15px; }
+        .note-card { background:var(--panel); border:1px solid
+            var(--border); padding:20px; border-radius:13px; }
+        .note-card h3 { margin-bottom:10px; }
+        .note-card p { color:var(--muted); white-space:pre-wrap;
+            overflow-wrap:anywhere; }
+        .note-actions { display:flex; gap:10px; margin-bottom:20px; }
+        .note-card button { margin:15px 7px 0 0; }
+        .note-card .delete-note { background:#a94343; }
+        .empty-notes { color:var(--muted); padding:30px 0; }
+        @media(max-width:600px) {
+            .notes-header { align-items:flex-start; flex-direction:column; }
+        }
+    `;
+    document.head.appendChild(style);
+
+    let editingId = null;
+
+    const editor = getElement("notesEditor");
+    const titleInput = getElement("noteTitle");
+    const contentInput = getElement("noteContent");
+
+    function renderNotes(search = "") {
+        const list = getElement("notesList");
+        list.innerHTML = "";
+
+        const filtered = notes.filter(note =>
+            (note.title + " " + note.content)
+                .toLowerCase().includes(search.toLowerCase())
+        );
+
+        if (!filtered.length) {
+            list.innerHTML = `<p class="empty-notes">No notes found. Create your first note!</p>`;
+            return;
+        }
+
+        filtered.forEach(note => {
+            const card = document.createElement("article");
+            card.className = "note-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = note.title || "Untitled";
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = note.content;
+
+            const date = document.createElement("small");
+            date.textContent = note.date;
+
+            const edit = document.createElement("button");
+            edit.textContent = "Edit";
+
+            edit.addEventListener("click", () => {
+                editingId = note.id;
+                titleInput.value = note.title;
+                contentInput.value = note.content;
+                editor.hidden = false;
+            });
+
+            const remove = document.createElement("button");
+            remove.className = "delete-note";
+            remove.textContent = "Delete";
+
+            remove.addEventListener("click", () => {
+                if (!confirm("Delete this note?")) return;
+
+                notes = notes.filter(n => n.id !== note.id);
+                saveNotes();
+                renderNotes(getElement("searchNotes").value);
+            });
+
+            card.append(heading, paragraph, date, edit, remove);
+            list.appendChild(card);
+        });
+    }
+
+    getElement("addNoteButton").addEventListener("click", () => {
+        editingId = null;
+        titleInput.value = "";
+        contentInput.value = "";
+        editor.hidden = false;
+        titleInput.focus();
+    });
+
+    getElement("cancelNoteButton").addEventListener("click", () => {
+        editor.hidden = true;
+    });
+
+    getElement("saveNoteButton").addEventListener("click", () => {
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+
+        if (!title && !content) {
+            alert("Please write something first.");
+            return;
+        }
+
+        if (editingId) {
+            const note = notes.find(n => n.id === editingId);
+            if (note) {
+                note.title = title;
+                note.content = content;
+                note.date = new Date().toLocaleString();
+            }
+        } else {
+            notes.unshift({
+                id: Date.now().toString(),
+                title,
+                content,
+                date: new Date().toLocaleString()
+            });
+        }
+
+        saveNotes();
+        editor.hidden = true;
+        renderNotes(getElement("searchNotes").value);
+    });
+
+    getElement("searchNotes").addEventListener("input", event => {
+        renderNotes(event.target.value);
+    });
+
+    renderNotes();
+}
+
+// NAVIGATION
+const sidebar = getElement("sidebar");
+
 document.querySelectorAll(".nav-item").forEach(button => {
     button.addEventListener("click", () => {
-        document.querySelectorAll(".nav-item").forEach(item => {
-            item.classList.remove("active");
-        });
+        document.querySelectorAll(".nav-item").forEach(item =>
+            item.classList.remove("active")
+        );
 
         button.classList.add("active");
 
-        document.getElementById("pageTitle").textContent =
-            button.textContent.trim();
+        const pageName = button.dataset.page;
+        const page = document.querySelector(".page-content");
 
-        sidebar.classList.remove("open");
+        if (sidebar) sidebar.classList.remove("open");
 
-        if (button.dataset.page !== "dashboard") {
-            alert(
-                button.textContent.trim() +
-                " module will be developed in the next stage."
-            );
-
-            document.querySelectorAll(".nav-item").forEach(item => {
-                item.classList.remove("active");
-            });
-
-            document.querySelector('[data-page="dashboard"]')
-                .classList.add("active");
-
-            document.getElementById("pageTitle").textContent =
-                "Dashboard";
+        if (pageName === "notes") {
+            getElement("pageTitle").textContent = "My Notes";
+            showNotes();
+        } else if (pageName === "dashboard") {
+            location.reload();
+        } else {
+            alert(button.textContent.trim() +
+                " module will be developed in the next stage.");
         }
     });
 });
 
-
-// INITIALIZE APPLICATION
-function initializeApp() {
-    updateClock();
-    updateGreeting();
-    renderTasks();
-
-    setInterval(updateClock, 1000);
+// MOBILE MENU
+if (getElement("menuToggle") && sidebar) {
+    getElement("menuToggle").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
 }
 
-initializeApp();
+// THEME
+const themeToggle = getElement("themeToggle");
 
+if (themeToggle) {
+    if (localStorage.getItem(THEME_KEY) === "light") {
+        document.body.classList.add("light");
+        themeToggle.textContent = "☀";
+    }
+
+    themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("light");
+
+        const light = document.body.classList.contains("light");
+        themeToggle.textContent = light ? "☀" : "☾";
+
+        localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+    });
+}
+
+// START APPLICATION
+updateClock();
+updateGreeting();
+renderTasks();
+setInterval(updateClock, 1000);
+            
