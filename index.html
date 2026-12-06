@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09090f">
+    <meta name="description" content="MINDSPACE - Your personal digital universe">
+    <title>MINDSPACE | Your Digital Universe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-icon">M</div>
+                <span>MINDSPACE</span>
+            </div>
+
+            <div class="menu-label">WORKSPACE</div>
+
+            <nav class="navigation">
+                <button class="nav-item active" data-page="dashboard">
+                    <span>⌂</span> Dashboard
+                </button>
+                <button class="nav-item" data-page="tasks">
+                    <span>◫</span> My Tasks
+                </button>
+                <button class="nav-item" data-page="notes">
+                    <span>▤</span> My Notes
+                </button>
+                <button class="nav-item" data-page="habits">
+                    <span>◉</span> Habits
+                </button>
+                <button class="nav-item" data-page="finance">
+                    <span>◇</span> Finance
+                </button>
+                <button class="nav-item" data-page="focus">
+                    <span>◷</span> Focus Studio
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="profile">
+                    <div class="avatar">U</div>
+                    <div>
+                        <strong>My Workspace</strong>
+                        <small>Personal Account</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+
+                <div class="breadcrumb">
+                    MINDSPACE <span>/</span>
+                    <strong id="pageTitle">Dashboard</strong>
+                </div>
+
+                <button class="theme-button" id="themeToggle">
+                    ☾
+                </button>
+            </header>
+
+            <section class="page-content">
+
+                <div class="welcome-section">
+                    <div>
+                        <p class="eyebrow">YOUR PERSONAL UNIVERSE</p>
+                        <h1 id="greeting">Welcome back.</h1>
+                        <p class="subtitle">
+                            Make today meaningful. One step at a time.
+                        </p>
+                    </div>
+
+                    <div class="date-card">
+                        <div id="currentDay">MONDAY</div>
+                        <strong id="currentDate">06 DEC 2026</strong>
+                        <span id="currentTime">00:00:00</span>
+                    </div>
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-icon purple">◫</div>
+                        <span>Total Tasks</span>
+                        <h2 id="totalTasks">0</h2>
+                        <small>Tasks in your workspace</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon blue">✓</div>
+                        <span>Completed</span>
+                        <h2 id="completedTasks">0</h2>
+                        <small>Tasks completed</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon green">◉</div>
+                        <span>Habits</span>
+                        <h2 id="totalHabits">0</h2>
+                        <small>Habits being tracked</small>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-icon orange">◇</div>
+                        <span>Focus Sessions</span>
+                        <h2 id="focusSessions">0</h2>
+                        <small>Sessions completed</small>
+                    </article>
+
+                </div>
+
+                <!-- MAIN GRID -->
+                <div class="dashboard-grid">
+
+                    <section class="panel task-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">STAY ORGANIZED</p>
+                                <h3>Today's Tasks</h3>
+                            </div>
+                            <span class="panel-symbol">✦</span>
+                        </div>
+
+                        <form id="taskForm" class="task-form">
+                            <input
+                                type="text"
+                                id="taskInput"
+                                placeholder="What needs to be done?"
+                                maxlength="100"
+                                required
+                            >
+                            <button type="submit">+</button>
+                        </form>
+
+                        <div id="taskList" class="task-list">
+                            <div class="empty-state">
+                                <span>✧</span>
+                                <p>No tasks yet.</p>
+                                <small>Add something you want to accomplish.</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel overview-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">YOUR JOURNEY</p>
+                                <h3>Daily Progress</h3>
+                            </div>
+                            <span class="panel-symbol">↗</span>
+                        </div>
+
+                        <div class="progress-circle" id="progressCircle">
+                            <div>
+                                <strong id="progressPercent">0%</strong>
+                                <small>Completed</small>
+                            </div>
+                        </div>
+
+                        <p class="progress-caption" id="progressCaption">
+                            Every small step counts.
+                        </p>
+                    </section>
+
+                </div>
+
+                <footer class="footer">
+                    <span>MINDSPACE © 2026</span>
+                    <span>Designed for a better you.</span>
+                </footer>
+
+            </section>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+
