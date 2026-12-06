@@ -192,6 +192,23 @@ habitsView.innerHTML = `
 `;
 
 pageContent.appendChild(habitsView);
+function getTodayDate() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+habits = habits.map(habit => ({
+    ...habit,
+    completedDates: Array.isArray(habit.completedDates)
+        ? habit.completedDates
+        : (habit.completed ? [getTodayDate()] : []),
+    bestStreak: Number(habit.bestStreak) || 0
+}));
 
 function saveHabits() {
     localStorage.setItem(
@@ -199,7 +216,46 @@ function saveHabits() {
         JSON.stringify(habits)
     );
 }
+function getHabitStreak(completedDates) {
+    const completedSet = new Set(completedDates);
 
+    let streak = 0;
+    const today = new Date();
+
+    const todayString = getTodayDate();
+
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const yesterdayString = [
+        yesterday.getFullYear(),
+        String(yesterday.getMonth() + 1).padStart(2, "0"),
+        String(yesterday.getDate()).padStart(2, "0")
+    ].join("-");
+
+    let currentDate = completedSet.has(todayString)
+        ? today
+        : completedSet.has(yesterdayString)
+            ? yesterday
+            : null;
+
+    if (!currentDate) return 0;
+
+    while (true) {
+        const dateString = [
+            currentDate.getFullYear(),
+            String(currentDate.getMonth() + 1).padStart(2, "0"),
+            String(currentDate.getDate()).padStart(2, "0")
+        ].join("-");
+
+        if (!completedSet.has(dateString)) break;
+
+        streak++;
+        currentDate.setDate(currentDate.getDate() - 1);
+    }
+
+    return streak;
+}
 function renderHabits() {
     const habitsList = document.getElementById("habitsList");
 
@@ -211,9 +267,15 @@ function renderHabits() {
     habitsList.innerHTML = habits.map((habit, index) => `
         <div class="habit-card">
             <span>${habit.name}</span>
+
+            <p class="habit-streak">
+                🔥 ${getHabitStreak(habit.completedDates)} Day Streak
+            </p>
+
             <button onclick="toggleHabit(${index})">
-                ${habit.completed ? "Completed ✓" : "Mark Complete"}
+                ${habit.completedDates.includes(getTodayDate()) ? "Completed ✓" : "Mark Complete"}
             </button>
+
             <button onclick="deleteHabit(${index})">Delete</button>
         </div>
     `).join("");
@@ -221,16 +283,27 @@ function renderHabits() {
 
 function addHabit(name) {
     habits.push({
-        name: name,
-        completed: false
-    });
+    name: name,
+    completedDates: [],
+    bestStreak: 0
+});
 
     saveHabits();
     renderHabits();
 }
 
 function toggleHabit(index) {
-    habits[index].completed = !habits[index].completed;
+    const today = getTodayDate();
+    const completedDates = habits[index].completedDates;
+
+    if (completedDates.includes(today)) {
+        habits[index].completedDates = completedDates.filter(
+            date => date !== today
+        );
+    } else {
+        habits[index].completedDates.push(today);
+    }
+
     saveHabits();
     renderHabits();
 }
@@ -254,7 +327,120 @@ document.getElementById("habitForm").addEventListener("submit", function(event) 
 });
 
 renderHabits();
+// BRAINCOINS QUIZ GENERATOR
+function generateNoteQuiz(note) {
+    const words = note.content
+        .split(/\s+/)
+        .map(word => word.replace(/[^\w]/g, ""))
+        .filter(word => word.length > 4);
 
+    const uniqueWords = [...new Set(words)];
+
+    if (uniqueWords.length < 4) {
+        alert("This note needs at least 4 meaningful words.");
+        return;
+    }
+
+    const quizQuestions = uniqueWords.slice(0, 5);
+
+    quizArea.style.display = "block";
+
+    quizArea.innerHTML = `
+        <h2>BrainCoins Quiz</h2>
+        <p id="quizNoteTitle"></p>
+        <p id="quizProgress"></p>
+        <h3 id="quizQuestion"></h3>
+        <div id="quizOptions"></div>
+        <p id="quizFeedback"></p>
+        <button type="button" id="nextQuizQuestion">
+            Next Question
+        </button>
+    `;
+
+    document.getElementById("quizNoteTitle").textContent =
+        "Based on your note: " + note.title;
+
+    const progress = document.getElementById("quizProgress");
+    const questionText = document.getElementById("quizQuestion");
+    const optionsContainer = document.getElementById("quizOptions");
+    const feedback = document.getElementById("quizFeedback");
+    const nextButton = document.getElementById("nextQuizQuestion");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function showQuestion() {
+        if (currentQuestionIndex >= quizQuestions.length) {
+            questionText.textContent = "Quiz Complete!";
+            progress.textContent =
+                "Your score: " + score + " / " + quizQuestions.length;
+            optionsContainer.innerHTML = "";
+            feedback.textContent = "Well done! Keep learning.";
+            nextButton.style.display = "none";
+            return;
+        }
+
+        const correctWord = quizQuestions[currentQuestionIndex];
+
+        progress.textContent =
+            "Question " + (currentQuestionIndex + 1) +
+            " of " + quizQuestions.length;
+
+        questionText.textContent =
+            "Which word appeared in your note?";
+
+        feedback.textContent = "";
+        nextButton.style.display = "none";
+        optionsContainer.innerHTML = "";
+
+        const wrongOptions = uniqueWords
+            .filter(word => word !== correctWord)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+
+        const choices = [correctWord, ...wrongOptions]
+            .sort(() => Math.random() - 0.5);
+
+        choices.forEach(choice => {
+            const optionButton = document.createElement("button");
+            optionButton.type = "button";
+            optionButton.textContent = choice;
+
+            optionButton.addEventListener("click", () => {
+                const isCorrect = choice === correctWord;
+
+                if (isCorrect) {
+                    score++;
+                    feedback.textContent = "Correct answer!";
+                } else {
+                    feedback.textContent =
+                        "Not quite. Correct answer: " + correctWord;
+                }
+
+                optionsContainer.querySelectorAll("button").forEach(button => {
+                    button.disabled = true;
+                });
+
+                nextButton.textContent =
+                    currentQuestionIndex === quizQuestions.length - 1
+                        ? "See Results"
+                        : "Next Question";
+
+                nextButton.style.display = "block";
+            });
+
+            optionsContainer.appendChild(optionButton);
+        });
+    }
+
+    nextButton.addEventListener("click", () => {
+        currentQuestionIndex++;
+        showQuestion();
+    });
+
+    showQuestion();
+}
+// ========================================
 // ========================================
 // NOTES FEATURE
 // ========================================
@@ -314,7 +500,13 @@ notesView.innerHTML = `
 `;
 
 pageContent.appendChild(notesView);
+// BRAINCOINS QUIZ AREA
+const quizArea = document.createElement("div");
+quizArea.id = "quizArea";
+quizArea.className = "quiz-area";
+quizArea.style.display = "none";
 
+notesView.appendChild(quizArea);
 // Notes styles
 const notesStyles = document.createElement("style");
 
@@ -566,8 +758,15 @@ function renderNotes(searchText = "") {
             renderNotes(noteSearch.value);
         });
 
-        actions.append(editButton, deleteButton);
-        card.append(title, content, date, actions);
+const quizButton = document.createElement("button");
+quizButton.className = "note-action";
+quizButton.textContent = "Generate Quiz";
+
+quizButton.addEventListener("click", () => {
+    generateNoteQuiz(note);
+});
+actions.append(editButton, deleteButton, quizButton);        
+card.append(title, content, date, actions);
         notesList.appendChild(card);
     });
 }

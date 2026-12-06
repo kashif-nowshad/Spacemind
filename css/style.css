@@ -600,3 +600,111 @@ body.light .progress-circle::before {
     }
 }
 
+/* ================================
+   BRAINCOINS QUIZ DESIGN
+================================ */
+
+.quiz-area {
+    margin-top: 28px;
+    padding: 26px;
+    background: linear-gradient(145deg, #17152b, #11111e);
+    border: 1px solid #393052;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+    color: #f4f3ff;
+}
+
+.quiz-area h2 {
+    font-size: 25px;
+    margin-bottom: 10px;
+    color: #b69aff;
+}
+
+#quizNoteTitle {
+    color: #a5a2bb;
+    margin-bottom: 22px;
+}
+
+#quizProgress {
+    color: #9b7cff;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+#quizQuestion {
+    font-size: 20px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+#quizOptions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+#quizOptions button {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px;
+    border: 1px solid #39344f;
+    border-radius: 12px;
+    background: #201d35;
+    color: #f4f3ff;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#quizOptions button:active:not(:disabled) {
+    transform: scale(0.97);
+    background: #393052;
+}
+
+#quizOptions button:disabled {
+    opacity: 0.8;
+    cursor: default;
+}
+
+#quizFeedback {
+    margin-top: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #51d6a0;
+}
+
+#nextQuizQuestion {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #8864ed, #668cff);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#nextQuizQuestion:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 480px) {
+    .quiz-area {
+        padding: 18px;
+    }
+
+    #quizOptions {
+        grid-template-columns: 1fr;
+    }
+
+    #quizQuestion {
+        font-size: 18px;
+    }
+}
