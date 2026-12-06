@@ -338,6 +338,166 @@ function showNotes() {
     renderNotes();
 }
 
+function showTasks() {
+    const pageContent = document.querySelector(".page-content");
+
+    document.getElementById("pageTitle").textContent = "My Tasks";
+
+    let currentFilter = "all";
+
+    tasks = tasks.map(task => ({
+        ...task,
+        priority: task.priority || "Medium",
+        dueDate: task.dueDate || ""
+    }));
+
+    saveTasks();
+
+    function renderTaskPage() {
+        const filteredTasks = tasks.filter(task => {
+            if (currentFilter === "pending") return !task.completed;
+            if (currentFilter === "completed") return task.completed;
+            return true;
+        });
+
+        const completedCount = tasks.filter(task => task.completed).length;
+        const pendingCount = tasks.length - completedCount;
+
+        pageContent.innerHTML = `
+            <section class="tasks-page">
+                <h2>My Tasks</h2>
+                <p>Organize your work and stay productive.</p>
+
+                <div class="task-stats">
+                    <div class="panel">
+                        <h3>${tasks.length}</h3>
+                        <p>Total Tasks</p>
+                    </div>
+                    <div class="panel">
+                        <h3>${pendingCount}</h3>
+                        <p>Pending</p>
+                    </div>
+                    <div class="panel">
+                        <h3>${completedCount}</h3>
+                        <p>Completed</p>
+                    </div>
+                </div>
+
+                <form id="advancedTaskForm" class="panel">
+                    <input id="advancedTaskInput"
+                        type="text"
+                        placeholder="What do you need to do?"
+                        required>
+
+                    <select id="taskPriority">
+                        <option>High</option>
+                        <option selected>Medium</option>
+                        <option>Low</option>
+                    </select>
+
+                    <input id="taskDueDate" type="date">
+
+                    <button type="submit">Add Task</button>
+                </form>
+
+                <div class="task-filters">
+                    <button type="button" data-filter="all">All</button>
+                    <button type="button" data-filter="pending">Pending</button>
+                    <button type="button" data-filter="completed">Completed</button>
+                </div>
+
+                <div id="advancedTaskList">
+                    ${filteredTasks.length === 0
+                        ? "<p>No tasks here yet.</p>"
+                        : filteredTasks.map(task => `
+                            <div class="panel advanced-task">
+                                <div>
+                                    <strong>${escapeTaskText(task.title)}</strong>
+                                    <p>${task.priority} Priority</p>
+                                    <small>${task.dueDate || "No due date"}</small>
+                                </div>
+
+                                <div class="task-actions">
+                                    <button type="button" data-complete="${task.id}">
+                                        ${task.completed ? "Undo" : "Complete"}
+                                    </button>
+                                    <button type="button" data-edit="${task.id}">Edit</button>
+                                    <button type="button" data-delete="${task.id}">Delete</button>
+                                </div>
+                            </div>
+                        `).join("")}
+                </div>
+            </section>
+        `;
+
+        document.getElementById("advancedTaskForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const title = document.getElementById("advancedTaskInput").value.trim();
+            if (!title) return;
+
+            tasks.push({
+                id: Date.now(),
+                title: title,
+                completed: false,
+                priority: document.getElementById("taskPriority").value,
+                dueDate: document.getElementById("taskDueDate").value
+            });
+
+            saveTasks();
+            renderTaskPage();
+        });
+
+        document.querySelectorAll("[data-filter]").forEach(button => {
+            button.addEventListener("click", () => {
+                currentFilter = button.dataset.filter;
+                renderTaskPage();
+            });
+        });
+
+        document.querySelectorAll("[data-complete]").forEach(button => {
+            button.addEventListener("click", () => {
+                const task = tasks.find(item => item.id == button.dataset.complete);
+                if (task) task.completed = !task.completed;
+                saveTasks();
+                renderTaskPage();
+            });
+        });
+
+        document.querySelectorAll("[data-delete]").forEach(button => {
+            button.addEventListener("click", () => {
+                tasks = tasks.filter(item => item.id != button.dataset.delete);
+                saveTasks();
+                renderTaskPage();
+            });
+        });
+
+        document.querySelectorAll("[data-edit]").forEach(button => {
+            button.addEventListener("click", () => {
+                const task = tasks.find(item => item.id == button.dataset.edit);
+                if (!task) return;
+
+                const updatedTitle = prompt("Edit your task:", task.title);
+
+                if (updatedTitle && updatedTitle.trim()) {
+                    task.title = updatedTitle.trim();
+                    saveTasks();
+                    renderTaskPage();
+                }
+            });
+        });
+    }
+
+    renderTaskPage();
+}
+
+function escapeTaskText(value) {
+    const element = document.createElement("span");
+    element.textContent = value;
+    return element.innerHTML;
+}
+
+
 // NAVIGATION
 const sidebar = getElement("sidebar");
 
@@ -357,7 +517,9 @@ document.querySelectorAll(".nav-item").forEach(button => {
         if (pageName === "notes") {
             getElement("pageTitle").textContent = "My Notes";
             showNotes();
-        } else if (pageName === "dashboard") {
+        } else if (pageName === "tasks") {
+    showTasks();
+} else if (pageName === "dashboard") {
             location.reload();
         } else {
             alert(button.textContent.trim() +
